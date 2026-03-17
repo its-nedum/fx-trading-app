@@ -45,13 +45,12 @@ Users can register, verify their email, fund multi-currency wallets, and trade/c
 | Language       | TypeScript 5                                   |
 | ORM            | TypeORM 0.3                                    |
 | Database       | PostgreSQL 15                                  |
-| Caching        | In-memory (default) / Redis (production swap)  |
+| Caching        | Redis                                          |
 | Authentication | JWT (passport-jwt) + bcrypt                    |
 | Mail           | Nodemailer (Gmail SMTP or any provider)        |
 | FX Rates       | ExchangeRate-API v6                            |
 | Validation     | class-validator + class-transformer            |
 | Docs           | Swagger / OpenAPI 3                            |
-| Containerisation | Docker + Docker Compose                      |
 | Testing        | Jest + @nestjs/testing                         |
 
 ---
@@ -110,8 +109,8 @@ Client → POST /api/v1/wallet/trade
 ### Prerequisites
 
 - Node.js ≥ 20
-- PostgreSQL 15 (or Docker)
-- Redis (optional but recommended for production)
+- PostgreSQL 15
+- Redis
 - An ExchangeRate-API key (free tier: https://www.exchangerate-api.com)
 - A Gmail App Password (or any SMTP credentials)
 
@@ -120,7 +119,7 @@ Client → POST /api/v1/wallet/trade
 ```bash
 git clone <repo-url>
 cd fx-trading-app
-npm install
+pnpm install
 ```
 
 ### 2. Configure Environment
@@ -149,22 +148,15 @@ MAIL_PASSWORD=your-app-password
 FX_API_KEY=your-exchangerate-api-key
 ```
 
-### 3a. Run with Docker Compose (Recommended)
-
-```bash
-docker-compose up -d
-```
-
-This starts the app, PostgreSQL, and Redis.  
-App available at: `http://localhost:3000/api/v1`  
-Swagger UI: `http://localhost:3000/api/docs`
-
-### 3b. Run Locally (without Docker)
+### 3a. Run Locally
 
 ```bash
 # Ensure PostgreSQL is running, then:
 npm run start:dev
 ```
+This starts the app, PostgreSQL, and Redis.  
+App available at: `http://localhost:3000/api/v1`  
+Swagger UI: `http://localhost:3000/api/docs`
 
 `synchronize: true` is enabled in development — TypeORM will create tables automatically.
 
@@ -438,7 +430,7 @@ Get a single transaction by UUID.
 
 1. **Wallet Initialization** — On successful registration, a `WalletBalance` row is created for every supported currency (balance = 0). This simplifies balance lookups and avoids NULL checks.
 
-2. **FX Rate Caching** — Rates are cached in-memory (default 300 s / 5 min). For production, swap the `CacheModule` store to Redis. Stale DB rates are used as a fallback only when both cache and live API fail.
+2. **FX Rate Caching** — Rates are cached in Redis (default 300 s / 5 min). Stale DB rates are used as a fallback only when both cache and live API fail.
 
 3. **No Real Payment Gateway** — Wallet funding is simulated; there is no real bank/card integration. In production, integrate with Flutterwave/Paystack and trigger funding from a webhook.
 
@@ -476,7 +468,7 @@ The external API call (`fetch`) is deliberately made *before* opening the databa
 All monetary calculations use `Decimal.js` (precision 28, `ROUND_DOWN`) rather than JavaScript floating point. This avoids classic float rounding bugs (e.g., `0.1 + 0.2 !== 0.3`). All amounts are stored as `DECIMAL(20,8)` in PostgreSQL.
 
 ### 6. Three-Layer Rate Fallback
-`live API → in-memory cache → DB (stale)`. If the FX API is down, users can still trade using the last known rate stored in the DB, with a logged warning. If no rate has ever been fetched, a `503 Service Unavailable` is returned.
+`live API → Redis cache → DB (stale)`. If the FX API is down, users can still trade using the last known rate stored in the DB, with a logged warning. If no rate has ever been fetched, a `503 Service Unavailable` is returned.
 
 ### 7. Global Guards Applied via APP_GUARD
 `JwtAuthGuard`, `RolesGuard`, and `ThrottlerGuard` are registered globally. Individual public routes use the `@Public()` decorator to opt out of auth. This is safer than marking routes protected individually (secure by default).
@@ -513,7 +505,7 @@ Errors are wrapped by `GlobalExceptionFilter`:
 ## Scalability Notes
 
 - **Horizontal scaling**: The app is stateless (JWT auth, external cache). Run multiple instances behind a load balancer.
-- **Redis caching**: Swap `CacheModule` to `cache-manager-redis-yet` for shared rate cache across instances.
+- **Redis caching**: Use `keyv-redis` for shared rate cache across instances.
 - **DB connection pooling**: `extra.max: 20` is configured; tune per instance count.
 - **Read replicas**: Heavy transaction history queries can be routed to a read replica by configuring a second TypeORM connection.
 - **Message queue**: For production, wallet funding should be triggered by a payment webhook processed via a queue (BullMQ/RabbitMQ) to handle retries and ensure exactly-once delivery.

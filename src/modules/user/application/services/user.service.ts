@@ -16,7 +16,7 @@ import { envConfig } from '../../../../config/env.config';
 @Injectable()
 export class UsersService {
     private readonly logger = new Logger(UsersService.name);
-    private readonly SALT_ROUNDS = 10;
+    private readonly SALT_ROUNDS = 12;
 
     constructor(
         @InjectRepository(User)
