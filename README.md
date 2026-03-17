@@ -41,7 +41,7 @@ Users can register, verify their email, fund multi-currency wallets, and trade/c
 
 | Layer          | Technology                                     |
 |----------------|------------------------------------------------|
-| Framework      | NestJS 10                                      |
+| Framework      | NestJS 11                                      |
 | Language       | TypeScript 5                                   |
 | ORM            | TypeORM 0.3                                    |
 | Database       | PostgreSQL 15                                  |
@@ -59,24 +59,60 @@ Users can register, verify their email, fund multi-currency wallets, and trade/c
 
 ```
 src/
-├── auth/                   # Registration, login, OTP, JWT strategy, guards
-│   ├── decorators/         # @Public(), @Roles(), @GetUser()
-│   ├── dto/                # RegisterDto, LoginDto, VerifyEmailDto, ...
-│   ├── guards/             # JwtAuthGuard, RolesGuard
-│   └── strategies/         # JwtStrategy (passport)
-├── users/                  # User entity, OTP entity, UsersService
-├── wallet/                 # WalletBalance entity, WalletService (fund/convert/trade)
-│   └── dto/                # FundWalletDto, ConvertCurrencyDto, TradeDto
-├── fx/                     # FxRate entity, FxService (live rates + cache + DB fallback)
-├── transactions/           # Transaction entity, TransactionsService (history + stats)
-├── common/
-│   ├── filters/            # GlobalExceptionFilter
-│   ├── interceptors/       # ResponseInterceptor (wraps all responses)
-│   └── services/           # MailService
-├── config/                 # Typed configuration namespaces
-├── database/               # DatabaseModule, DataSource, migrations/
-└── main.ts                 # Bootstrap: helmet, CORS, ValidationPipe, Swagger
+├── config/                         # Typed configuration namespaces
+├── database/                       # DatabaseModule, DataSource, migrations/
+├── modules/
+│   ├── auth/
+│   │   ├── application/
+│   │   │   ├── dtos/               # RegisterDto, LoginDto, VerifyEmailDto, ...
+│   │   │   └── services/           # AuthService
+│   │   ├── infrastructure/
+│   │   │   ├── guards/             # JwtAuthGuard, RolesGuard
+│   │   │   └── strategies/         # JwtStrategy (passport)
+│   │   ├── presentation/
+│   │   │   └── controllers/        # AuthController
+│   │   └── auth.module.ts
+│   ├── fx/
+│   │   ├── application/
+│   │   │   └── services/           # FxService (live rates + cache + DB fallback)
+│   │   ├── infrastructure/
+│   │   │   └── entities/           # FxRate entity
+│   │   ├── presentation/
+│   │   │   └── controllers/        # FxController
+│   │   └── fx.module.ts
+│   ├── transaction/
+│   │   ├── application/
+│   │   │   └── services/           # TransactionsService (history + stats)
+│   │   ├── infrastructure/
+│   │   │   └── entities/           # Transaction entity
+│   │   ├── presentation/
+│   │   │   └── controllers/        # TransactionsController
+│   │   └── transaction.module.ts
+│   ├── user/
+│   │   ├── application/
+│   │   │   └── services/           # UsersService
+│   │   ├── infrastructure/
+│   │   │   └── entities/           # User entity, OtpVerification entity
+│   │   └── user.module.ts
+│   └── wallet/
+│       ├── application/
+│       │   ├── dtos/               # FundWalletDto, ConvertCurrencyDto, TradeDto
+│       │   └── services/           # WalletService (fund/convert/trade)
+│       ├── infrastructure/
+│       │   └── entities/           # WalletBalance entity
+│       ├── presentation/
+│       │   └── controllers/        # WalletController
+│       └── wallet.module.ts
+├── shared/                         # Shared filters, interceptors, decorators, services
+├── app.module.ts
+└── main.ts                         # Bootstrap: helmet, CORS, ValidationPipe, Swagger
 ```
+
+This follows a **layered modular architecture** where each module is self-contained and divided into four layers:
+- **Application** — business logic (services, DTOs)
+- **Infrastructure** — database concerns (repositories)
+- **Domain** — domain logic (entities, value objects)
+- **Presentation** — HTTP layer (controllers)
 
 ### Request Flow (Trade Example)
 
