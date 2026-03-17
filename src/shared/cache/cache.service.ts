@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
-import { envConfig } from '../../config/env.config.js';
+import { envConfig } from '../../config/env.config';
 
 @Injectable()
 export class CacheService {

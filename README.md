@@ -188,7 +188,7 @@ FX_API_KEY=your-exchangerate-api-key
 
 ```bash
 # Ensure PostgreSQL is running, then:
-npm run start:dev
+pnpm run start:dev
 ```
 This starts the app, PostgreSQL, and Redis.  
 App available at: `http://localhost:3000/api/v1`  
@@ -199,7 +199,7 @@ Swagger UI: `http://localhost:3000/api/docs`
 ### 4. Run Migrations (Production)
 
 ```bash
-npm run migration:run
+pnpm run migration:run
 ```
 
 ---
@@ -553,13 +553,13 @@ Errors are wrapped by `GlobalExceptionFilter`:
 
 ```bash
 # Unit tests
-npm run test
+pnpm run test
 
 # Watch mode
-npm run test:watch
+pnpm run test:watch
 
 # Coverage report
-npm run test:cov
+pnpm run test:cov
 ```
 
 Test files are co-located with source files (`*.spec.ts`). Coverage includes:
