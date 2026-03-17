@@ -116,7 +116,7 @@ describe('AuthService', () => {
             expect((result.user as any).password).toBeUndefined();
         });
 
-        it('should succeed even if mail sending fails (non-blocking)', async () => {
+        it('should succeed even if mail sending fails', async () => {
             const newUser = { ...mockUser, isEmailVerified: false };
             usersService.create.mockResolvedValue(newUser);
             usersService.createOtp.mockResolvedValue('654321');
