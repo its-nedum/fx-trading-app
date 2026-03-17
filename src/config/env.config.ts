@@ -6,10 +6,6 @@ export const envConfig = {
     get port(): number {
         return parseInt(process.env.PORT as string, 10) || 3000;
     },
-    get appUrl(): string {
-        return process.env.APP_URL || 'http://localhost:3000';
-    },
-
     get dbHost(): string {
         return process.env.DB_HOST || 'localhost';
     },
@@ -88,19 +84,9 @@ export const envConfig = {
     get redisPassword(): string {
         return process.env.REDIS_PASSWORD || '';
     },
-    get redisTtl(): number {
-        return parseInt(process.env.REDIS_TTL as string, 10) || 300;
-    },
 
     get otpExpiryMinutes(): number {
         return parseInt(process.env.OTP_EXPIRY_MINUTES as string, 10) || 10;
-    },
-
-    get initialWalletBalance(): number {
-        return parseFloat(process.env.INITIAL_WALLET_BALANCE as string) || 0;
-    },
-    get minFundAmount(): number {
-        return parseFloat(process.env.MIN_FUND_AMOUNT as string) || 100;
     },
 
     get throttleTtl(): number {

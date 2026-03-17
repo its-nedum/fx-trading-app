@@ -15,9 +15,6 @@ class EnvironmentVariables {
     PORT: number;
 
     @IsString()
-    APP_URL: string;
-
-    @IsString()
     DB_HOST: string;
 
     @IsNumber()
@@ -71,17 +68,8 @@ class EnvironmentVariables {
     @IsNumber()
     REDIS_PORT: number;
 
-    @IsNumber()
-    REDIS_TTL: number;
-
     @IsString()
     OTP_EXPIRY_MINUTES: string;
-
-    @IsNumber()
-    INITIAL_WALLET_BALANCE: number;
-
-    @IsNumber()
-    MIN_FUND_AMOUNT: number;
 
     @IsNumber()
     THROTTLE_TTL: number;
